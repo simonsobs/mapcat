@@ -2,57 +2,24 @@
 requires = ["setuptools"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools.package-data]
-mapcat = ["alembic/*", "alembic.ini", "alembic/versions/*"]
-
 [project]
 name = "mapcat"
-version = "1.0.0"
-requires-python = ">=3.10"
-dependencies = [
-    "astropydantic",
-    "sqlmodel",
-    "sqlalchemy[asyncio]",
-    "aiosqlite",
-    "alembic",
-    "pydantic_settings",
-    "pixell",
-    "h5py",
-    "uuid7-standard",
-    "tqdm"
-]
+version = "2.0.0"
+description = "Compatibility distribution for the Simons Observatory map catalog in LightcurveDB"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["lightcurvedb[map-tools]>=0.2.0"]
 
-[project.scripts]
-actingest = "mapcat.toolkit.act:main"
-mapcatmigrate = "mapcat.helper:migrate"
-updatesky = "mapcat.toolkit.update_sky_coverage:main"
-mapcatreset = "mapcat.toolkit.reset:main"
+[tool.setuptools]
+packages = []
 
-[project.optional-dependencies]
-dev = [
-    "pytest",
-    "ruff==0.16.1",
-    "testcontainers",
-    "coverage",
-    "pytest-cov",
-    "pytest-asyncio",
-    "pre-commit",
-    "gevent"
-]
+# The retained MapCat 1.x source and tests target Python 3.10.
+[tool.ruff]
+target-version = "py310"
 
 [tool.ruff.lint]
 preview = true
 extend-select = ["I", "DOC501"]
-# ignore = ["D417", "D400", "D200", "D103", "D102", "D101", "D100"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "numpy"
-
-[tool.pytest.ini_options]
-asyncio_mode = "auto"
-
-[tool.coverage.run]
-source = [
-    "mapcat"
-]
-concurrency = ["gevent", "thread"]

@@ -1,35 +1,16 @@
-name: Run tests
+name: Check compatibility distribution
 
-on: [push]
-
-env:
-  DEPTH_ONE_PARENT: "../.pytest_cache/d1maps/"
+on: [push, pull_request]
 
 jobs:
-  runtest:
-    env:
-      UV_SYSTEM_PYTHON: 1
-      FC: gfortran
-      CXX: g++
-      CC: gcc
-
+  package:
     runs-on: ubuntu-latest
-    strategy:
-      matrix:
-        python-version: ["3.10", "3.11", "3.12"]
-
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
-        with:
-          python-version: ${{ matrix.python-version }}
-      - name: Install uv
-        uses: astral-sh/setup-uv@v6
-
-      - name: Sync uv
-        run: uv pip install ".[dev]"
-
-      - name: Run tests
-        run: pytest --cov
+      - uses: astral-sh/setup-uv@v6
+      - run: uv build --wheel
+      - name: Verify distribution metadata
+        run: |
+          unzip -p dist/*.whl '*/METADATA' | grep -F 'Requires-Dist: lightcurvedb[map-tools]>=0.2.0'
+          ! unzip -Z1 dist/*.whl | grep '^mapcat/'
         
